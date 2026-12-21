@@ -148,4 +148,43 @@ class CurrentAccount extends Account {
         System.out.println("Overdraft  : " + overdraft);
     }
 }
+class Bank {
+    ArrayList<Account> accounts = new ArrayList<>();
+
+    void addAccount(Account a) {
+        accounts.add(a);
+    }
+
+    Account search(int accNo) {
+        for (Account a : accounts) {
+            if (a.getAccNo() == accNo) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    void transfer(int from, int to, double amt) {
+        Account a1 = search(from);
+        Account a2 = search(to);
+        if (a1 == null || a2 == null) {
+            System.out.println("Account not found");
+            return;
+        }
+        try {
+            a1.withdraw(amt);
+            a2.deposit(amt, "Received");
+            System.out.println("Transfer successful");
+        } catch (InsufficientBalanceException e) {
+            System.out.println("Transfer failed: " + e.getMessage());
+        }
+    }
+
+    void showAll() {
+        System.out.println("AccNo\tName\t\tType\t\tBalance");
+        for (Account a : accounts) {
+            System.out.println(a.getAccNo() + "\t" + a.getName() + "\t\t" + a.getType() + "\t\t" + a.getBalance());
+        }
+    }
+}
 
