@@ -149,3 +149,120 @@ class CurrentAccount extends Account {
     }
 }
 
+public class banking {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Bank bank = new Bank();
+        int nextAccNo = 1001;
+        int ch;
+
+        do {
+            System.out.println("\n----- BANK MENU -----");
+            System.out.println("1. Create Account");
+            System.out.println("2. Deposit");
+            System.out.println("3. Withdraw");
+            System.out.println("4. Transfer");
+            System.out.println("5. Display Account");
+            System.out.println("6. Transaction History");
+            System.out.println("7. Show All Accounts");
+            System.out.println("8. Exit");
+            System.out.print("Enter choice: ");
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1:
+                    System.out.print("Enter name: ");
+                    sc.nextLine();
+                    String name = sc.nextLine();
+                    System.out.print("1.Savings  2.Current : ");
+                    int type = sc.nextInt();
+                    System.out.print("Enter initial amount: ");
+                    double amt = sc.nextDouble();
+
+                    Account acc;   // parent reference
+                    if (type == 1) {
+                        if (amt < 1000) {
+                            System.out.println("Minimum 1000 needed for savings account");
+                            break;
+                        }
+                        acc = new SavingsAccount(nextAccNo, name, amt);
+                    } else {
+                        acc = new CurrentAccount(nextAccNo, name, amt);
+                    }
+                    bank.addAccount(acc);
+                    System.out.println("Account created. Your account number is " + nextAccNo);
+                    nextAccNo++;
+                    break;
+
+                case 2:
+                    System.out.print("Enter account number: ");
+                    Account a = bank.search(sc.nextInt());
+                    if (a == null) {
+                        System.out.println("Account not found");
+                        break;
+                    }
+                    System.out.print("Enter amount: ");
+                    a.deposit(sc.nextDouble());
+                    break;
+
+                case 3:
+                    System.out.print("Enter account number: ");
+                    Account b = bank.search(sc.nextInt());
+                    if (b == null) {
+                        System.out.println("Account not found");
+                        break;
+                    }
+                    System.out.print("Enter amount: ");
+                    double w = sc.nextDouble();
+                    try {
+                        b.withdraw(w);   // calls savings or current withdraw (runtime polymorphism)
+                    } catch (InsufficientBalanceException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                    break;
+
+                case 4:
+                    System.out.print("From account: ");
+                    int from = sc.nextInt();
+                    System.out.print("To account: ");
+                    int to = sc.nextInt();
+                    System.out.print("Amount: ");
+                    double t = sc.nextDouble();
+                    bank.transfer(from, to, t);
+                    break;
+
+                case 5:
+                    System.out.print("Enter account number: ");
+                    Account d = bank.search(sc.nextInt());
+                    if (d != null)
+                        d.display();
+                    else
+                        System.out.println("Account not found");
+                    break;
+
+                case 6:
+                    System.out.print("Enter account number: ");
+                    Account h = bank.search(sc.nextInt());
+                    if (h != null)
+                        h.showHistory();
+                    else
+                        System.out.println("Account not found");
+                    break;
+
+                case 7:
+                    bank.showAll();
+                    break;
+
+                case 8:
+                    System.out.println("Thank you!");
+                    break;
+
+                default:
+                    System.out.println("Wrong choice");
+            }
+        } while (ch != 8);
+
+        sc.close();
+    }
+}
+
